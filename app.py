@@ -19,7 +19,7 @@ EDS = ROOT.parent/'Eds_YellowRiver_1966-2014'/'Eds_YellowRiver_1966-2014.xlsx'
 TOKEN = secrets.token_hex(32)
 MB = 1024 * 1024
 clock = time.monotonic()
-VERSION = "1.5.0"
+VERSION = "1.6.0"
 series_jobs = {}
 series_lock = threading.Lock()
 
@@ -84,6 +84,7 @@ def init(path):
         CREATE TABLE IF NOT EXISTS projects(id INTEGER PRIMARY KEY, title TEXT NOT NULL UNIQUE);
         INSERT OR IGNORE INTO projects(id,title) VALUES(1,'花园口—利津');
         CREATE TABLE IF NOT EXISTS analyses(id INTEGER PRIMARY KEY, pid INTEGER, title TEXT, kind TEXT, stamp TEXT, content BLOB);
+        CREATE TABLE IF NOT EXISTS basin_lines(pid INTEGER, kind TEXT, content BLOB, PRIMARY KEY(pid,kind));
         CREATE TABLE IF NOT EXISTS papers(id INTEGER PRIMARY KEY, pid INTEGER, title TEXT, pages INTEGER, digest TEXT, content BLOB, UNIQUE(pid,digest));
         CREATE TABLE IF NOT EXISTS cards(id INTEGER PRIMARY KEY,pid INTEGER,sentence TEXT,reference TEXT,page INTEGER,quote TEXT,document TEXT,digest TEXT);
         CREATE TABLE IF NOT EXISTS scene_cache(query TEXT PRIMARY KEY, content BLOB NOT NULL);
@@ -148,6 +149,35 @@ def process(db,m,files):
         except sqlite3.IntegrityError: raise ValueError('项目名已存在。')
     if not db.execute('select 1 from projects where id=?',(pid,)).fetchone():
         raise ValueError('请刷新并重新选择项目。')
+    if op=='basin_catalog':
+        import basin
+        return basin.catalog(HOME,basin.archive())
+    if op=='basin_csv':
+        import basin
+        return {'csv':b64(basin.station_csv(basin.archive(),m['key'],m['station']))}
+    if op=='basin_record':
+        import basin_lines
+        row=db.execute("select title,content from analyses where id=? and pid=? and kind in ('series','migration')",
+                       (int(m['id']),pid)).fetchone()
+        if not row:raise ValueError('本项目未找到这条测线记录。')
+        result=json.loads(gzip.decompress(row['content']))
+        return {'source':row['title'],'lines':basin_lines.project_lines(result)}
+    if op in ('basin_upload','basin_layers','basin_clear'):
+        if op!='basin_layers':
+            kind=m.get('kind')
+            if kind not in ('measured','virtual'):raise ValueError('请选择测线类型。')
+            if op=='basin_clear':
+                db.execute('delete from basin_lines where pid=? and kind=?',(pid,kind))
+            else:
+                import basin_lines
+                buf,name=data('a',limit=12)
+                evidence=str(m.get('evidence','')).strip()
+                if len(evidence)>500:raise ValueError('测线来源最多 500 字。')
+                records=None if name.lower().endswith(('.json','.geojson')) else table(buf,name)
+                lines=basin_lines.import_lines(buf,name,records,m.get('crs'),kind,evidence)
+                item=dict(source=evidence or name,filename=name,sha256=sha256(buf).hexdigest(),lines=lines)
+                db.execute('insert or replace into basin_lines(pid,kind,content) values(?,?,?)',(pid,kind,dumps(item)))
+        return {kind:json.loads(buf) for kind,buf in db.execute('select kind,content from basin_lines where pid=?',(pid,))}
     if op=='save':
         title=m['name'].strip()[:120]
         if not title: raise ValueError('请填写结果名称。')
@@ -375,6 +405,7 @@ def process(db,m,files):
 
 ASSEMBLY=('assemble_xs.csv','assemble_annual.csv','assemble_widths.csv')
 TYPES={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8',
+       '.jpg':'image/jpeg','.json':'application/json; charset=utf-8',
        '.csv':'text/csv; charset=utf-8','.png':'image/png','.zip':'application/zip','.md':'text/plain; charset=utf-8'}
 class Handler(BaseHTTPRequestHandler):
     def log_message(self,*args):pass
@@ -396,6 +427,7 @@ class Handler(BaseHTTPRequestHandler):
         if uri=='/':
             return self.respond((ROOT/'web/index.html').read_bytes().replace(b'@TOKEN@',TOKEN.encode()),TYPES['.html'])
         if uri in ('/app.css','/quality.css','/quality.js','/app.js','/series.js','/migration.js','/migration_map.js','/echarts.min.js','/year.csv'): f=ROOT/'web'/uri[1:]
+        elif uri in ('/leaflet.css','/leaflet.js','/basin.js','/basin.css','/basin.json','/basin-relief.jpg','/lower-relief.jpg'):f=ROOT/'web'/uri[1:]
         elif uri in ('/gee_template.js','/README.md'):f=ROOT/uri[1:]
         elif uri.startswith('/samples/') and fname(uri[9:])==uri[9:]:f=SAMPLES/uri[9:]
         else:return self.respond(b'{}',status=404)

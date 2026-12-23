@@ -1,0 +1,111 @@
+.basin-panel{--map-height:clamp(400px,54vh,710px);padding:16px}
+.basin-views{display:flex;gap:3px;padding:3px;background:#edf3f3;border-radius:9px}
+.basin-views button{height:32px;border:0;background:transparent;color:#41636b;font-size:13px}
+.basin-views button[aria-pressed=true]{background:#fff;color:var(--teal);font-weight:650;box-shadow:0 1px 4px #183c4720}
+.basin-stage{position:relative;isolation:isolate;overflow:hidden;border:1px solid #d1dfdc;border-radius:10px;height:var(--map-height)}
+.basin-stage .basin-map{position:absolute;inset:0;z-index:0;background:#f1f5ed}
+.basin-map .leaflet-image-layer{mask-image:linear-gradient(to right,transparent,#000 5%,#000 95%,transparent),linear-gradient(transparent,#000 5%,#000 95%,transparent);mask-composite:intersect}
+.basin-north{position:absolute;z-index:2;right:15px;top:14px;color:#183e48;font:700 12px/1 Arial;text-align:center;text-shadow:0 0 3px white;pointer-events:none}
+.basin-north span{display:block;font-size:19px;transform:scaleX(.7)}
+.basin-labels,.basin-labels svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;user-select:none}
+.basin-labels button,.basin-town{position:absolute;top:0;left:0;white-space:nowrap;display:flex;align-items:center;gap:4px;font-size:12px}
+.basin-pin{pointer-events:auto;z-index:3;background:#a9353c;color:#fff;border:1px solid white;border-radius:6px;padding:0 7px;height:26px;box-shadow:0 1px 4px #17354136}
+.basin-pin span{color:#ffe5e4;font:600 12px Arial}
+.basin-pin:hover,.basin-pin[aria-pressed=true]{background:#772733;border-color:#fff}
+.basin-pin:hover span,.basin-pin[aria-pressed=true] span{color:#fff}
+.basin-labels.dense strong{display:none}
+.basin-town{color:#364f54;font-weight:600;text-shadow:-1px -1px 2px white,1px 1px 2px white,-1px 1px 2px white,1px -1px 2px white}
+.basin-town::before{content:"";width:5px;height:5px;background:#48616b;border:1px solid white;border-radius:50%}
+.basin-under,.basin-info-head,.basin-file>div,.basin-available{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.basin-under{font-size:12px;color:var(--grey);margin:7px 0 10px}
+.basin-body{display:flex;align-items:flex-start;gap:14px}
+.basin-left{flex:1;min-width:0}
+.basin-key{position:absolute;bottom:7px;right:9px;display:flex;background:#ffffffe8;pointer-events:none;border-radius:6px;padding:4px 9px;gap:11px;z-index:1;color:#274854;font-size:11px}
+.basin-key b{display:inline-block;height:3px;width:14px;border-radius:2px;vertical-align:middle;margin-right:4px}
+.basin-route{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
+.basin-route button{height:39px;background:#f6f9f9;border:1px solid var(--line);padding:0 4px;font-weight:600}
+.basin-route small{font:600 11px Arial;color:var(--teal);margin-right:6px}
+.basin-route button:hover{background:var(--pale)}
+.basin-route button[aria-pressed=true]{background:#a9353c;color:white}
+.basin-route button[aria-pressed=true] small{color:#ffe5e4}
+.basin-locator,.basin-filters,.basin-focus,.basin-lines,.basin-line-tools,.basin-fields,.basin-tags{display:flex;align-items:center;flex-wrap:wrap;gap:7px;max-width:100%}
+.basin-locator{flex:1;justify-content:flex-end}
+.basin-locator input,.basin-locator select,.basin-locator button,.basin-lines select,.basin-lines button,.basin-line-tools select,.basin-line-tools button,.basin-filters button{font-size:13px;height:33px;padding:0 10px}
+.basin-list{max-width:min(235px,100%);flex:1;min-width:min(150px,100%)}
+.basin-search{width:172px}
+.basin-filters{margin-top:13px;padding:12px 0 0;border-top:1px solid var(--line)}
+.basin-filters button,.basin-lines button{display:flex;align-items:center;gap:6px;border-radius:18px;border-color:var(--line);font-size:12px}
+.basin-filters i{width:10px;height:10px;border-radius:50%}
+.basin-filters button[aria-pressed=true],.basin-lines [aria-pressed=true]{background:var(--pale);border-color:#65ae9a;color:#10675a;font-weight:600}
+.basin-focus{border-left:1px solid var(--line);padding-left:12px;margin-left:5px}
+.basin-focus [data-focus=study] i{background:#c43f3f}
+.basin-focus [data-focus=sand] i{background:#d87511}
+.basin-lines{margin:10px 0 12px}
+.basin-lines i{width:18px;border-top:3px solid #303444}
+.basin-lines [data-kind=virtual] i{border-top:3px dashed #8b3ca2}
+.basin-lines .basin-open-import{color:var(--teal);border-radius:7px}
+.basin-record{min-width:155px;max-width:min(410px,100%);flex:1}
+.basin-import[open]{margin:0 0 12px;padding:9px 12px;border-radius:8px;background:#f3f7f7}
+.basin-import summary{display:none}
+.basin-fields{align-items:flex-end;margin:3px 0 9px}
+.basin-fields label{font-size:12px;min-width:0;max-width:100%}
+.basin-fields input,.basin-fields select{max-width:100%}
+.basin-lines .basin-line-tools{min-width:0}
+.basin-panel{overflow-wrap:anywhere}
+.basin-key .basin-scale-note{display:none}
+.basin-key.detailed .basin-scale-note{display:inline}
+.basin-key.detailed span:not(.basin-scale-note){display:none}
+.basin-evidence{flex:1;min-width:min(200px,100%)}
+.basin-origin{font-size:12px;color:var(--grey);flex:1;min-width:min(170px,100%)}
+.basin-line-tools button{border-radius:7px;color:var(--teal)}
+.basin-line-tools .basin-drop{color:#9a4332}
+.basin-line-list{max-width:min(195px,100%)}
+.basin-message:not(:empty){padding:9px 14px;margin-bottom:10px;background:#edf6f5;border-radius:7px;color:#245967;font-size:13px}
+.basin-info{width:clamp(300px,26vw,355px);max-height:calc(var(--map-height) + 74px);overflow:auto;border:1px solid #d7e4e3;border-radius:11px;background:#f6f9f8;font-size:12px;padding:0 14px 14px;scrollbar-width:thin;scrollbar-color:#afc8c3 transparent}
+.basin-info p,.basin-import p{font-size:12px;line-height:1.65}
+.basin-info-head{position:sticky;top:0;background:#f6f9f8;padding:12px 0 8px;border-bottom:1px solid #e1eaea;flex-wrap:nowrap}
+.basin-info-head h2{font-size:19px}
+.basin-info-head small{font-size:12px;color:var(--grey)}
+.basin-info-head button{font-size:21px;line-height:1;width:30px;height:30px;flex-shrink:0;padding:0}
+.basin-tags{margin:10px 0 8px}
+.basin-tags span{font-size:11px;padding:1px 7px;border:1px solid currentColor;border-radius:6px;color:var(--role)}
+.basin-loc{line-height:1.8}
+.basin-loc b{font-size:13px}
+.basin-near{color:#405e68}
+.basin-info .basin-proof{margin-top:8px;color:#4c6470}
+.basin-info .basin-available{font-weight:600;font-size:14px;color:var(--ink);margin:12px 0 6px}
+.basin-available span{font-size:12px;color:var(--teal)}
+.basin-file{background:#fff;border:1px solid #e0eae7;border-radius:8px;padding:9px 11px;margin-bottom:6px}
+.basin-file b{font-size:13px}
+.basin-file button{height:26px;font-size:12px;color:var(--teal);padding:0 8px}
+.basin-file p{margin:3px 0}
+.basin-file .here{color:#137260;font-size:11px}
+.basin-file .online{color:#995221;font-size:11px}
+.basin-caution,.basin-empty{background:#fff3e7;border-radius:7px;padding:10px 12px}
+.basin-source{font-size:12px;color:var(--grey);margin-top:12px}
+.basin-labels .basin-name{height:20px;pointer-events:auto;background:#ffffffea;border:0;padding:0 4px;z-index:2;color:#154763;font-size:12px;font-weight:600;border-radius:4px;box-shadow:0 1px 3px #17354120}
+.basin-labels .basin-name:hover,.basin-labels .basin-name.chosen{color:white;background:#124c55}
+.basin-map .basin-hint{font:600 13px "Microsoft YaHei UI",sans-serif}
+.basin-map .leaflet-interactive:hover{stroke:#173541;stroke-width:2}
+.basin-map .leaflet-tooltip-pane{z-index:700}
+@media(max-width:1099px){
+ .basin-body{display:block}
+ .basin-info{width:100%;max-height:none;margin-top:12px}
+ .basin-info-head{position:static}
+ .basin-locator{flex-basis:100%;justify-content:flex-start}
+ .basin-focus{border:0;padding-left:0;margin-left:0}
+}
+@media(max-width:760px){
+ .basin-panel{--map-height:clamp(308px,45vh,415px);padding:11px}
+ .basin-record{min-width:min(215px,100%)}
+ .basin-locator,.basin-filters,.basin-focus,.basin-lines{gap:5px}
+ .basin-filters button,.basin-lines button{font-size:11px;padding:0 7px;gap:5px}
+ .basin-search{flex:1;min-width:145px}
+ .basin-list{min-width:62%;max-width:100%}
+ .basin-key{font-size:10px;gap:5px;padding:2px 5px;bottom:30px}
+ .basin-route{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+ .basin-route button{font-size:12px}
+ .basin-route small{margin-right:3px;font-size:10px}
+ .basin-views button{padding:0 8px}
+ .basin-coords{display:none}
+}

@@ -1,4 +1,4 @@
-# 黄河地貌实验室 1.5　Yellow River GeoLab
+# 黄河地貌实验室 1.6　Yellow River GeoLab
 
 适用范围为黄河下游花园口—利津段的影像筛选、平面形态、断面冲淤、水沙配对和科研摘记。程序在本机浏览器中运行。
 
@@ -25,6 +25,18 @@ python -m venv .venv
 点“新建”可将不同河段、课题或测试数据分开。运行后点“保存到项目”，从“项目记录”重新打开。记录包括结果、输入文件名及 SHA256、参数和本机时间。原始输入请另行保管。切换项目、刷新或退出前保存需要留存的结果。计算失败时以前一次成功结果和原有参数为准。导出 JSON 供数据复算、审计与编程读取，软件直接重开的是本机项目记录。
 
 默认数据库位于程序目录下的 data\lab.sqlite，含全部项目的已存结果、PDF 文字索引与摘记。退出后复制该文件即可备份。迁移到另一台电脑前先备份目标机已有数据库。1.0 版使用 %LOCALAPPDATA%\YellowRiverGeoLab\lab.sqlite，两个版本的数据库各自独立。可按需移除项目内的记录、索引或摘记，各项独立保存。诊断信息保存在同目录的 diagnostic.log，错误信息可能包含数据名称。程序只监听本地回环地址。关机后本机服务停止，页面全关后约一小时自动停止。影像检索和题录检索按点击发送查询参数，GEE 与可选本地模型单独运行。
+
+## 流域与站点
+
+进入“流域与站点”，用滚轮、双指或加减键缩放。切换到“花园口—利津”，依次点击下方七站即可顺流查看。可按省区、站名、河名、站码定位。地图和站点资料卡从本机读取，外部来源链接需要联网。
+
+**站点分类**　“河道站”是原站网分类。详情中保留原分类，另按来源区分文献所列水文站及有流量观测依据的站点、历史水位站、水库站与待核实站点。“泥沙监测”按已有含沙量或输沙资料及文献记载筛选，可与“研究七站”叠加。历史观测项目和现行业务范围需分开核对。
+
+**资料范围**　仓库内置 187 处有公开坐标的文献及测站资料点。另有本机 `data/basin-stations.json` 时优先读取该名录，迁移时请保留。站网快照与研究原始资料另行管理。七站公开资料目录名为 `花园口至利津_七站公开数据`，可放在研究目录的 `Data` 下，或程序内的 `data` 下。资料卡中“本机表格”可按站下载 CSV，“本机原件”指本地工作簿或压缩包，“来源线索”可前往数据页。各列起止年份、单位和缺测情况以原表为准。
+
+**测线定位**　可选择当前项目的多年河宽或平面迁移记录，按编号定位遥感虚拟测线。实测大断面需另行提供平面坐标和来源。站点、采样点和断面测桩各有位置，起点距与高程点列只描述断面剖面。地图河道为概化参考线，岸线测量请使用对应日期的影像。
+
+导入 CSV、TSV 或 XLSX 首表需包含 `断面编号、起点X、起点Y、终点X、终点Y` 五列，按原始坐标系选择 WGS84、CGCS2000 经纬度或 WGS84 / UTM 46N～51N。GeoJSON 使用 WGS84 经纬度、FeatureCollection 和 LineString，属性填写 `断面编号` 或 `line_id`。每个项目可保存实测和虚拟各一层，每层最多 12 MiB、2,000 条线、50,000 个顶点。重复编号须有相同的坐标和方向。实测层按导入者提供的来源登记，使用前需核对测桩和高程基准。
 
 ## 建议的第一轮操作
 
@@ -138,6 +150,12 @@ Crossref 题录可导出 RIS，引用计数依赖该库的收录覆盖和查询�
 “摘记成稿”可导出 Word 和原文证据 CSV。Word 按摘记顺序保留 PDF 页码，重复题录合并编号。引文编号通过带跳转开关的 REF 域指向文末书签。导出 PDF 时使用保留内部链接的文档导出功能，逐个抽查成品。“引文检查”按主文档“参考文献”等独立标题及其后每段一条题录的结构匹配 _Ref 书签。另需检查论述与原文支持程度、修订及其他引文域。
 
 ## 数据来源与许可
+
+流域站点资料按站列出来源。站码、观测记录数和部分坐标选自 Wang, Yong 与 Li, Yao（2026）的 [China Daily River Discharge Records (CDR²) dataset v1](https://doi.org/10.5281/zenodo.20152832)，按黄河流域筛选、匹配站名及整理字段，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)。七站采样点取自 [Sustainability 17(19), 8826 表 1](https://www.mdpi.com/2071-1050/17/19/8826#table1)。本机公开站网快照来自[全国水雨情信息](http://xxfb.mwr.cn/)，公开使用请核对原站授权。
+
+流域边界及水系由 [HydroBASINS](https://www.hydrosheds.org/products/hydrobasins) 与 [HydroRIVERS](https://www.hydrosheds.org/products/hydrorivers) 裁切、合并和概化，参见 [Lehner 与 Grill（2013）](https://doi.org/10.1002/hyp.9740)。设色地形和山影基于 [Mapzen Terrain Tiles](https://registry.opendata.aws/terrain-tiles/)，含 USGS、SRTM、GMTED2010、ETOPO1。城市和海岸采用 [Natural Earth](https://www.naturalearthdata.com/)。地图引擎为 [Leaflet 1.9.4](web/leaflet-license.txt)。
+
+This product Yellow River GeoLab incorporates data from the HydroSHEDS version 1 database which is © World Wildlife Fund, Inc. (2006-2022) and has been used herein under license. WWF has not evaluated the data as altered and incorporated within Yellow River GeoLab, and therefore gives no warranty regarding its accuracy, completeness, currency or suitability for any particular purpose. Portions of the HydroSHEDS v1 database incorporate data which are the intellectual property rights of © USGS (2006-2008), NASA (2000-2005), ESRI (1992-1998), CIAT (2004-2006), UNEP-WCMC (1993), WWF (2004), Commonwealth of Australia (2007), and Her Royal Majesty and the British Crown and are used under license. The HydroSHEDS v1 database and more information are available at https://www.hydrosheds.org.
 
 Song, Xiaolong, Xu, Haijue, Bai, Yuchuan (2026). Dataset for: A multi-scalar diagnostic framework for the transfer of hydrodynamic forcing to bank erosion in transitional rivers. Zenodo. https://doi.org/10.5281/zenodo.21211950 。CC BY 4.0。samples/gaocun.zip 选自 intermediate_results.zip 的 Gaocun-Sunkou 年度 active_channel_cleaned 掩膜，地区与文件子集已筛选。web/year.csv 为局部固定窗口重算结果。该掩膜描述原数据集所定义的活动河道，具体交长与瞬时水面宽应按原始定义区分。
 

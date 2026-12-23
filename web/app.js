@@ -23,6 +23,7 @@ const colors=['#08796b','#3169aa','#cd7537','#8266b4','#b74761','#81923a'];
 const years=Array.from({length:26},(_,i)=>2000+i);
 const parts=['净冲淤面积_m2','左生产堤内高滩','生产堤外左高滩','左高滩岸','左低滩','左低滩岸','河底','右低滩岸','右低滩','右高滩岸','生产堤外右高滩','右生产堤内高滩'];
 const forms={
+ basin:()=>'<div class="panel basin-panel"><p role="status">正在读取本地流域底图…</p></div>',
  series:seriesForm,
  migration:migrationForm,
  water:()=>box('按研究范围提取水体',controls(field('sid','影像 ID · 从影像目录或配流结果选取，也可粘贴完整产品编号','','text','grow'))+
@@ -58,6 +59,7 @@ const forms={
  history:()=>'<div class="archive"></div>'
 };
 const groups=[
+ ['流域与站点','查看黄河干支流和水库站，沿水流方向定位花园口至利津七站。',[['basin','流域与站点']],'M2 5l6-3 8 3 6-3v17l-6 3-8-3-6 3zM8 2v17m8-14v17'],
  ['平面形态','比较多期河道范围，量算平面变化与固定测线交长。',[['plane','公开样区'],['upload','自有栅格'],['batch','多年批处理'],['migration','平面迁移']],'M2 6l7-3 6 3 7-3v15l-7 3-6-3-7 3zM9 3v15M15 6v15'],
  ['影像与配流','按水情筛选影像，比较水体范围与河宽的变化。',[['search','影像目录'],['match','水文配流'],['water','水体提取'],['series','多年河宽']],'M12 3l10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5'],
  ['水文泥沙','对照年径流量与输沙量，检查逐日资料完整性。',[['annual','年际变化'],['daily','逐日汇总'],['explore','水沙与冲淤']],'M2 6q3-3 6 0t6 0t7 0M2 12q3-3 6 0t6 0t7 0M2 18q3-3 6 0t6 0t7 0'],
@@ -674,19 +676,21 @@ function navigate(id,fresh=false){
   }
  }
  n.hidden=false;
+ if(id==='basin')showBasin(n);
  if(id==='water')showPair();
  if(id==='migration'&&!fresh&&n.dataset.busy!=='1')migrationSources(n);
  if(id==='history')archive();if(id==='cards')showCards();if(id==='evidence')library();
  window.scrollTo(0,0);requestAnimationFrame(resize)
 }
 function switchProject(info){
+ if($('#basin'))disposeBasin($('#basin'));
  cat=info;$('#project').innerHTML=options(cat.projects.map(t=>[t.id,t.title]),cat.pid);
  dispose($('#pages'));$('#pages').replaceChildren();
  for(let k in cache)delete cache[k];navigate('plane')
 }
 async function start(){
  for(let [i,g] of groups.entries()){
-   if([0,4,6].includes(i))add($('nav'),'<div class="navcap">'+({0:'数据与观测',4:'分析与写作',6:'工作空间'})[i]+'</div>');
+   if([0,5,7].includes(i))add($('nav'),'<div class="navcap">'+({0:'数据与观测',5:'分析与写作',7:'工作空间'})[i]+'</div>');
    let b=add($('nav'),`<button><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="${g[3]}"/></svg>${g[0]}</button>`);
    b.onclick=()=>navigate(g[2][0][0])
  }
@@ -706,6 +710,7 @@ async function start(){
    }
  };
  switchProject(await api('info'));
+ if(location.hash==='#basin')navigate('basin');
  if(location.hash==='#search')navigate('search');
  if(location.hash==='#water')navigate('water');
  if(location.hash==='#series')navigate('series');
