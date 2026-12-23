@@ -1,0 +1,27 @@
+# 本机数据、运行环境和构建产物
+/data/
+/runtime/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.exe
+*.log
+*.sqlite*
+*.db
+.env
+.env.*
+*.key
+*.pem
+*.pfx
+*.zip
+!samples/gaocun.zip
+*.tif
+*.tiff
+*.pdf
+*.xlsx
+*.docx
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
